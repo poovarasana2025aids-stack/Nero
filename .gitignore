@@ -1,0 +1,41 @@
+# Python virtual environments
+backend/venv/
+venv/
+ENV/
+env/
+
+# Python cache files
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Node.js dependencies
+frontend/node_modules/
+node_modules/
+
+# Local SQLite databases
+backend/aquamind.db
+backend/aquamind.db-shm
+backend/aquamind.db-wal
+*.db
+*.db-journal
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDE configurations
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Frontend production builds
+frontend/dist/
+frontend/build/

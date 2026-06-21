@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # 1. TimescaleDB (PostgreSQL + Time-series extensions)
+  tsdb:
+    image: timescale/timescaledb:latest-pg14
+    container_name: tsdb
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=aquamind
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=aquamind
+    volumes:
+      - tsdb_data:/var/lib/postgresql/data
+
+  # 2. Redis Cache
+  redis:
+    image: redis:alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+
+  # 3. FastAPI Python Backend
+  backend:
+    build: ./backend
+    container_name: aquamind_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_HOST=tsdb
+      - DB_PORT=5432
+      - DB_NAME=aquamind
+      - DB_USER=postgres
+      - DB_PASSWORD=aquamind
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      # Twilio & SendGrid credentials can be passed here
+      - TWILIO_ACCOUNT_SID=
+      - TWILIO_AUTH_TOKEN=
+      - TWILIO_PHONE_NUMBER=
+      - TWILIO_TO_PHONE_NUMBER=
+      - SENDGRID_API_KEY=
+      - SENDGRID_FROM_EMAIL=
+      - SENDGRID_TO_EMAIL=
+    depends_on:
+      - tsdb
+      - redis
+
+  # 4. React Frontend (Vite + Nginx)
+  frontend:
+    build: ./frontend
+    container_name: aquamind_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  tsdb_data:
